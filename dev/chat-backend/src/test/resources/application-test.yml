@@ -1,0 +1,46 @@
+spring:
+  datasource:
+    url:      jdbc:h2:mem:sentinel_test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        default_schema: chatbot
+
+  flyway:
+    enabled: false   # Let Hibernate create schema in test mode
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434  # Will be mocked in tests
+    vectorstore:
+      chroma:
+        client:
+          host: localhost
+          port: 8000
+
+sentinel:
+  jwt:
+    secret:        "test-256-bit-secret-key-minimum-length-for-hmac"
+    expiration-ms: 3600000
+    issuer:        perkchat-sentinel-test
+  chat:
+    bot-name:             "PerkBot"
+    max-vector-results:   5
+    follow-up-questions:  3
+  audit:
+    hmac-secret: "test-audit-hmac-secret"
+  ingestion:
+    watch-root:          /tmp/sentinel-test/storage
+    polling-interval-ms: 60000
+
+logging:
+  level:
+    com.perkchat.sentinel: DEBUG
+    org.springframework.security: WARN

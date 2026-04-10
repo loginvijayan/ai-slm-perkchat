@@ -1,0 +1,113 @@
+spring:
+  application:
+    name: perkchat-sentinel
+
+  main:
+    allow-bean-definition-overriding: true
+
+  # ─── Database ────────────────────────────────────────────────────────────────
+  datasource:
+    url:             jdbc:postgresql://localhost:5432/postgres?currentSchema=chatbot
+    username:        postgres
+    password:        postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle:       5
+      connection-timeout: 30000
+      idle-timeout:       600000
+      max-lifetime:       1800000
+
+  jpa:
+    hibernate:
+      ddl-auto:     validate  # Schema managed by Flyway
+    show-sql:       false
+    properties:
+      hibernate:
+        dialect:              org.hibernate.dialect.PostgreSQLDialect
+        format_sql:           true
+        default_schema:       chatbot
+        jdbc:
+          batch_size:         25
+        order_inserts:        true
+        order_updates:        true
+
+  # ─── Flyway ──────────────────────────────────────────────────────────────────
+  flyway:
+    enabled:          true
+    schemas:          chatbot
+    locations:        classpath:db/migration
+    baseline-on-migrate: true
+
+  # ─── Spring AI ───────────────────────────────────────────────────────────────
+  ai:
+    # Ollama (local instance)
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model:       PerkLM    # Chat model: Llama 3.2
+          temperature: 0.3         # Lower temp for factual HR responses
+          num-ctx:     8192        # Context window size
+      embedding:
+        options:
+          model: nomic-embed-text  # Dedicated embedding model (faster, better vector quality)
+
+    # ChromaDB Vector Store
+    # NOTE: ChromaDB binds to ::1 (IPv6) only on this machine.
+    # VectorStoreConfig overrides connection to use http://[::1]:8000 directly.
+    vectorstore:
+      chroma:
+        client:
+          host: localhost  # actual connection uses [::1] — see VectorStoreConfig.java
+          port: 8000
+        initialize-schema: true
+        collection-name: perkchat_default
+        tenant: default_tenant
+        database: default_database
+
+  # ─── Security ────────────────────────────────────────────────────────────────
+  security:
+    user:
+      name: actuator
+      password: actuator-secret
+
+# ─── Server ──────────────────────────────────────────────────────────────────
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# ─── Custom Sentinel Configuration ───────────────────────────────────────────
+sentinel:
+  jwt:
+    secret:               "your-256-bit-base64-encoded-secret-replace-in-prod"
+    expiration-ms:        86400000  # 24 hours
+    issuer:               perkchat-sentinel
+  ingestion:
+    watch-root:           /Users/vijayan/Workspace/Works/ai-slm-perkchat/dev/storage/tenants
+    polling-interval-ms:  10000     # Check for new files every 10 seconds
+    quiet-period-ms:      3000      # Wait 3s after file write before processing
+  chat:
+    bot-name:             "PerkBot"
+    max-vector-results:   5         # Top-K from ChromaDB
+    follow-up-questions:  3         # Number of follow-up questions in response
+  audit:
+    hmac-secret:          "audit-hmac-secret-replace-in-prod"
+
+# ─── Actuator ────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  config: classpath:logback-spring.xml

@@ -1,0 +1,144 @@
+openapi: "3.0.3"
+info:
+  title: PerkChat Admin API
+  description: |
+    **Project Sentinel** — Tenant Onboarding and Management API.
+    All endpoints are protected by the `X-Admin-Token` header (pre-shared static token).
+  version: "1.0.0"
+  contact:
+    name: PerkChat Engineering
+servers:
+  - url: http://localhost:3000
+    description: Local Development
+
+tags:
+  - name: Onboarding
+    description: Tenant lifecycle management operations
+
+components:
+  securitySchemes:
+    AdminToken:
+      type: apiKey
+      in: header
+      name: X-Admin-Token
+      description: Pre-shared static token from config.properties
+
+  schemas:
+    Tenant:
+      type: object
+      properties:
+        id:               { type: string, format: uuid }
+        name:             { type: string, example: "Acme Corp" }
+        api_key:          { type: string, example: "a1b2c3d4..." }
+        welcome_message:  { type: string, example: "Hello! How can I help?" }
+        directory_path:   { type: string, example: "/storage/tenants/uuid-here" }
+        created_at:       { type: string, format: date-time }
+
+    OnboardRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: "Acme Corp"
+          description: Unique human-readable tenant name
+        welcome_message:
+          type: string
+          example: "Hi! I'm the Acme HR assistant. How can I help you today?"
+          description: Custom greeting the chatbot uses when a user first connects.
+
+    OnboardResponse:
+      type: object
+      properties:
+        message:  { type: string }
+        tenant:   { $ref: '#/components/schemas/Tenant' }
+        instructions:
+          type: object
+          properties:
+            next_step:    { type: string }
+            chat_header:  { type: string }
+
+    ErrorResponse:
+      type: object
+      properties:
+        error: { type: string }
+
+security:
+  - AdminToken: []
+
+paths:
+  /admin/onboard:
+    post:
+      tags: [Onboarding]
+      summary: Onboard a new tenant
+      description: |
+        Creates a tenant record in PostgreSQL and provisions a physical directory for
+        document ingestion on the file system. The returned `api_key` is used by
+        end-users to authenticate against the Spring Boot Chat API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OnboardRequest' }
+            example:
+              name: "Acme Corp"
+              welcome_message: "Hello! I'm Acme's HR assistant."
+      responses:
+        '201':
+          description: Tenant onboarded successfully
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OnboardResponse' }
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401':
+          description: Missing X-Admin-Token
+        '403':
+          description: Invalid X-Admin-Token
+        '409':
+          description: Tenant with this name already exists
+
+  /admin/tenants:
+    get:
+      tags: [Onboarding]
+      summary: List all tenants
+      description: Returns all onboarded tenants. The `api_key` is NOT returned for security.
+      responses:
+        '200':
+          description: List of tenants
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tenants:
+                    type: array
+                    items: { $ref: '#/components/schemas/Tenant' }
+                  total: { type: integer }
+
+  /admin/tenants/{id}:
+    delete:
+      tags: [Onboarding]
+      summary: Delete a tenant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Tenant deleted
+        '404':
+          description: Tenant not found
+
+  /health:
+    get:
+      tags: [Onboarding]
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: Service is healthy

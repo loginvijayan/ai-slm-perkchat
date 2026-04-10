@@ -1,0 +1,290 @@
+/* =============================================================
+   PerkChat Sentinel — Embeddable Widget Stylesheet
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+/* ── CSS Custom Properties (from JS data-primary-color) ──────── */
+:root {
+  --perk-clr:         var(--clr, #6C63FF);
+  --perk-clr-dark:    color-mix(in oklch, var(--perk-clr) 80%, black);
+  --perk-bg:          #0f0f13;
+  --perk-surface:     #1a1a24;
+  --perk-surface2:    #22222f;
+  --perk-border:      rgba(255,255,255,0.08);
+  --perk-text:        #e8e8f0;
+  --perk-text-muted:  #8888aa;
+  --perk-radius:      16px;
+  --perk-shadow:      0 24px 64px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.3);
+  --perk-font:        'Inter', system-ui, -apple-system, sans-serif;
+  --perk-z:           2147483647;
+}
+
+/* ── FAB (Floating Action Button) ────────────────────────────── */
+#perk-fab {
+  position:        fixed;
+  bottom:          28px;
+  right:           28px;
+  z-index:         var(--perk-z);
+  width:           58px;
+  height:          58px;
+  border-radius:   50%;
+  border:          none;
+  cursor:          pointer;
+  background:      var(--perk-clr);
+  color:           #fff;
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  box-shadow:      0 8px 24px color-mix(in oklch, var(--perk-clr) 50%, transparent);
+  transition:      transform 0.25s cubic-bezier(.34,1.56,.64,1),
+                   box-shadow 0.25s ease,
+                   background 0.2s ease;
+  font-family:     var(--perk-font);
+}
+#perk-fab:hover {
+  transform:   scale(1.08) translateY(-2px);
+  box-shadow:  0 12px 32px color-mix(in oklch, var(--perk-clr) 60%, transparent);
+}
+#perk-fab:focus-visible {
+  outline:        3px solid var(--perk-clr);
+  outline-offset: 4px;
+}
+#perk-fab.perk-fab--open {
+  background: var(--perk-clr-dark);
+  transform:  rotate(360deg);
+}
+#perk-fab svg {
+  pointer-events: none;
+}
+
+/* ── Chat Window ─────────────────────────────────────────────── */
+#perk-window {
+  position:      fixed;
+  bottom:        100px;
+  right:         28px;
+  z-index:       var(--perk-z);
+  width:         380px;
+  max-width:     calc(100vw - 40px);
+  height:        600px;
+  max-height:    calc(100dvh - 130px);
+  background:    var(--perk-bg);
+  border:        1px solid var(--perk-border);
+  border-radius: var(--perk-radius);
+  box-shadow:    var(--perk-shadow);
+  display:       flex;
+  flex-direction: column;
+  font-family:   var(--perk-font);
+  color:         var(--perk-text);
+  overflow:      hidden;
+
+  /* Hidden by default */
+  opacity:       0;
+  transform:     translateY(20px) scale(0.97);
+  pointer-events: none;
+  transition:    opacity 0.25s ease,
+                 transform 0.3s cubic-bezier(.34,1.56,.64,1);
+}
+#perk-window.perk-window--open {
+  opacity:        1;
+  transform:      translateY(0) scale(1);
+  pointer-events: all;
+}
+
+/* ── Header ──────────────────────────────────────────────────── */
+#perk-header {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  padding:         14px 16px;
+  background:      linear-gradient(135deg, var(--perk-clr), var(--perk-clr-dark));
+  flex-shrink:     0;
+}
+#perk-header-info {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+}
+#perk-avatar {
+  width:           38px;
+  height:          38px;
+  border-radius:   50%;
+  background:      rgba(255,255,255,0.25);
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  font-weight:     700;
+  font-size:       16px;
+  color:           #fff;
+  flex-shrink:     0;
+}
+#perk-bot-name {
+  font-weight: 600;
+  font-size:   15px;
+  color:       #fff;
+}
+#perk-status {
+  font-size:  11px;
+  color:      rgba(255,255,255,0.75);
+  display:    flex;
+  align-items: center;
+  gap:        4px;
+}
+#perk-status::before {
+  content:       '';
+  display:       inline-block;
+  width:         6px;
+  height:        6px;
+  border-radius: 50%;
+  background:    #4ade80;
+  box-shadow:    0 0 6px #4ade80;
+}
+#perk-close {
+  background: rgba(255,255,255,0.15);
+  border:     none;
+  border-radius: 50%;
+  color:      #fff;
+  font-size:  20px;
+  width:      32px;
+  height:     32px;
+  cursor:     pointer;
+  display:    flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  line-height: 1;
+  font-family: var(--perk-font);
+}
+#perk-close:hover { background: rgba(255,255,255,0.25); }
+#perk-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ── Messages ────────────────────────────────────────────────── */
+#perk-messages {
+  flex:         1;
+  overflow-y:   auto;
+  padding:      16px 12px;
+  display:      flex;
+  flex-direction: column;
+  gap:          10px;
+  scroll-behavior: smooth;
+}
+#perk-messages::-webkit-scrollbar { width: 4px; }
+#perk-messages::-webkit-scrollbar-track { background: transparent; }
+#perk-messages::-webkit-scrollbar-thumb { background: var(--perk-border); border-radius: 4px; }
+
+/* Message Bubbles */
+.perk-msg {
+  max-width:     80%;
+  padding:       10px 14px;
+  border-radius: 14px;
+  font-size:     14px;
+  line-height:   1.55;
+  animation:     perkMsgIn 0.2s ease forwards;
+}
+.perk-msg--bot {
+  background:   var(--perk-surface);
+  border:       1px solid var(--perk-border);
+  border-bottom-left-radius: 4px;
+  align-self:   flex-start;
+  color:        var(--perk-text);
+}
+.perk-msg--user {
+  background:   var(--perk-clr);
+  color:        #fff;
+  border-bottom-right-radius: 4px;
+  align-self:   flex-end;
+}
+
+@keyframes perkMsgIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Typing Indicator */
+.perk-typing {
+  display:     flex;
+  align-items: center;
+  gap:         5px;
+  padding:     12px 16px;
+}
+.perk-typing span {
+  width:         7px;
+  height:        7px;
+  border-radius: 50%;
+  background:    var(--perk-text-muted);
+  animation:     perkBounce 1.2s infinite ease-in-out;
+  display:       inline-block;
+}
+.perk-typing span:nth-child(1) { animation-delay: 0s; }
+.perk-typing span:nth-child(2) { animation-delay: 0.2s; }
+.perk-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes perkBounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-6px); }
+}
+
+/* ── Input Area ──────────────────────────────────────────────── */
+#perk-input-area {
+  display:      flex;
+  align-items:  flex-end;
+  gap:          8px;
+  padding:      10px 12px 12px;
+  background:   var(--perk-surface);
+  border-top:   1px solid var(--perk-border);
+  flex-shrink:  0;
+}
+#perk-input {
+  flex:         1;
+  background:   var(--perk-surface2);
+  border:       1px solid var(--perk-border);
+  border-radius: 10px;
+  color:        var(--perk-text);
+  font-family:  var(--perk-font);
+  font-size:    14px;
+  line-height:  1.5;
+  padding:      8px 12px;
+  resize:       none;
+  outline:      none;
+  max-height:   120px;
+  overflow-y:   auto;
+  transition:   border-color 0.2s;
+}
+#perk-input::placeholder { color: var(--perk-text-muted); }
+#perk-input:focus { border-color: var(--perk-clr); }
+
+#perk-send {
+  width:         38px;
+  height:        38px;
+  border-radius: 10px;
+  border:        none;
+  background:    var(--perk-clr);
+  color:         #fff;
+  cursor:        pointer;
+  display:       flex;
+  align-items:   center;
+  justify-content: center;
+  flex-shrink:   0;
+  transition:    background 0.2s, transform 0.15s;
+}
+#perk-send:hover:not(:disabled)  { background: var(--perk-clr-dark); transform: scale(1.05); }
+#perk-send:disabled { opacity: 0.5; cursor: not-allowed; }
+#perk-send:focus-visible { outline: 2px solid var(--perk-clr); outline-offset: 2px; }
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 440px) {
+  #perk-window {
+    bottom: 0;
+    right:  0;
+    left:   0;
+    width:  100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+  #perk-fab {
+    bottom: 20px;
+    right:  20px;
+  }
+}
