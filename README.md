@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💬 PerkChat
+# 💬 PerkChat [PerkLMChat]
 
 ### The AI-Powered Secure HR Chatbot for Modern Enterprises
 
