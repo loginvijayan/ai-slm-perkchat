@@ -29,7 +29,7 @@ The system is made up of **four building blocks**:
 
 ## 📐 Architecture Overview Diagram
 
-![PerkChat System Architecture](perkchat_architecture.png)
+![PerkChat System Architecture](../docs/perkchat_architecture.png)
 
 The diagram above shows the five layers of PerkChat from the employee (top) down to the AI model (bottom). Here's what each layer does:
 
